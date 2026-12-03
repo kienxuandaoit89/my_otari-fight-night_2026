@@ -138,7 +138,7 @@ Measured results, `qwen2.5:3b`, 1.93 GB, 100% local, three seeds on the same mac
 | 20261120 | 94.3% (83/88) | 35.2% | +59.1 | 0 | 0 | 0 | 112 | 750.6 | 48.9 |
 | 424242 | 94.3% (83/88) | 55.7% | +38.6 | 0 | 0 | 0 | 112 | 749.7 | 48.9 |
 
-The stock team's own score moves between runs of the same seed (17% to 59% here), so the delta is the honest number and the team score is the stable one: 94% to 99% across three seeds, with no clean cell broken and no duplicate or junk row kept on any of them. The same team and the same config also scored 100.0% (81/81) twice on seed 12345 before this run; the card in this repo is the latest run, one date cell short. One cell is the noise level of a 3B model at temperature 0.1, so I submit the run that is here rather than the best one.
+The stock team's own score moves between runs of the same seed (17% to 59% here), so the delta is the honest number and the team score is the stable one: 94% to 99% across three seeds, with no clean cell broken and no duplicate or junk row kept on any of them. Earlier runs of this team on seed 12345 fixed all 81 cells (the previous commit's card is one of them); the run in this commit is one date cell short. One cell is the noise level of a 3B model at temperature 0.1, so I submit the latest run rather than the best one.
 
 ## 3. Feedback (the friction log)
 
