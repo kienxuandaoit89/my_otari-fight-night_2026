@@ -1,35 +1,115 @@
-# Your team. This is the file you edit.
-#
-# Rows flow through the stages in order. Four stage types:
-#   map     one model, rows in batches of `batch`, with `prompt` as its instructions.
-#           A model may add keys (like a tag) or mark a row "drop": true.
-#   route   split rows by the value of a column (`by`) and send each group to the stage
-#           named in `to`. "*" catches the rest; without "*", unmatched rows pass through
-#           untouched (cheap: rows tagged ok skip every model). Targets run only on their group.
-#   vote    several `models` answer for one `column`; the majority wins, ties go to the first.
-#   verify  one model re-checks rows against the clean sample; `retry` re-sends rows it flags.
-#
-# Any Ollama model name works (it is pulled if missing). A model written as
-# otari-ai:<vendor>/<model> (for example otari-ai:openai/gpt-oss-120b) goes to otari.ai through the same gateway, costs money, and
-# the fight card marks those rows as not processed locally.
-#
-# Prompts are markdown files; {sample} inside one is replaced by 20 clean reference rows.
-# The referee reads the last JSON array in each reply. Ids are never the model's to change.
-
-name: small-batches
-# The stock team with one change: batches of 5 instead of 10. On the reference machine that
-# alone took the cleaner from 21 lost rows to 0. Start here, then try a second model, a route,
-# a vote on the category column, or your own prompts. See teams/triage-and-route.yml for an
-# architecture that lost, and why.
+name: column-locked
+# Every row passes every column stage; each stage changes one column only.
+# Junk is isolated by plain-code routing on id == "".
+# Blank categories are routed to a small fill stage; valid categories pass through.
+# Dedup asks the referee to resolve duplicates: the model marks every row, the
+# referee keeps one copy of each id and refuses to drop a row with a unique id.
 stages:
-  - name: clean
+  - name: route_junk
+    type: route
+    by: id
+    to:
+      "": drop_junk
+
+  - name: drop_junk
     type: map
     model: qwen2.5:3b
     batch: 5
-    prompt: prompts/clean.md
+    prompt: prompts/drop_junk.md
 
-  - name: check
-    type: verify
-    model: qwen2.5:3b
+  - name: amount
+    type: vote
+    column: amount
+    models: [qwen2.5:3b]
     batch: 5
-    prompt: prompts/check.md
+    prompt: prompts/amount.md
+
+  - name: date
+    type: vote
+    column: date
+    models: [qwen2.5:3b]
+    batch: 1
+    prompt: prompts/date.md
+
+  - name: note
+    type: vote
+    column: note
+    models: [qwen2.5:3b]
+    batch: 8
+    prompt: prompts/note.md
+
+  - name: vendor_list
+    type: vote
+    column: vendor
+    models: [qwen2.5:3b]
+    batch: 5
+    prompt: prompts/vendor.md
+
+  - name: route_allcaps
+    type: route
+    by: vendor
+    to:
+      WHOLE HARVEST MARKET: vendor_case_fix
+      CORNER GROCER: vendor_case_fix
+      FRESH FIELDS: vendor_case_fix
+      DAILY PANTRY: vendor_case_fix
+      BLUE FORK BISTRO: vendor_case_fix
+      TACO LANE: vendor_case_fix
+      NOODLE HOUSE: vendor_case_fix
+      SUNRISE DINER: vendor_case_fix
+      METRO TRANSIT: vendor_case_fix
+      CITY CAB CO: vendor_case_fix
+      RAPID RAIL: vendor_case_fix
+      BLUE LINE SCOOTERS: vendor_case_fix
+      NORTHSIDE POWER: vendor_case_fix
+      CLEARWATER UTILITY: vendor_case_fix
+      FIBER NET: vendor_case_fix
+      METRO GAS: vendor_case_fix
+      MAPLE COURT APARTMENTS: vendor_case_fix
+      RIVERSIDE LOFTS: vendor_case_fix
+      OAK STREET PROPERTY: vendor_case_fix
+      STARLIGHT CINEMA: vendor_case_fix
+      VINYL VAULT: vendor_case_fix
+      GAME DEN: vendor_case_fix
+      RIVERSIDE THEATER: vendor_case_fix
+      GREENLEAF PHARMACY: vendor_case_fix
+      SUMMIT DENTAL: vendor_case_fix
+      WELLNESS CLINIC: vendor_case_fix
+      CLEAR VISION OPTICS: vendor_case_fix
+      PAPER TRAIL SUPPLY: vendor_case_fix
+      DESK DEPOT: vendor_case_fix
+      PRINT HUB: vendor_case_fix
+      CABLE DEPOT: vendor_case_fix
+
+  - name: vendor_case_fix
+    type: vote
+    column: vendor
+    models: [qwen2.5:3b]
+    batch: 5
+    prompt: prompts/vendor_case.md
+
+  - name: category
+    type: vote
+    column: category
+    models: [qwen2.5:3b]
+    batch: 5
+    prompt: prompts/category.md
+
+  - name: route_blank_category
+    type: route
+    by: category
+    to:
+      "": category_fix
+
+  - name: category_fix
+    type: vote
+    column: category
+    models: [qwen2.5:3b]
+    batch: 3
+    prompt: prompts/category.md
+
+  - name: dedup
+    type: map
+    model: qwen2.5:3b
+    batch: 8
+    prompt: prompts/dedup.md
