@@ -166,4 +166,4 @@ Yes. One endpoint for local Ollama and a hosted fallback, per-key budgets, and a
 
 ## 4. Video
 
-Link: TODO
+Link: https://youtu.be/qZnBfv2oXGY (Unlisted; the same file is committed as `video.mp4` in this repo)
